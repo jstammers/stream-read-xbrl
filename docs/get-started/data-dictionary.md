@@ -177,7 +177,7 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   The total value (in £) of goods, services or payments received by the company which are not yet paid as at the balance sheet date, but due within 1 financial year.
 
-:   Extracted from CreditorsDueWithinOneYear or Creditors (if withinOneYear in contextRef) XBRL fields for the period indicated by period_start and period_end
+:   Extracted from CreditorsDueWithinOneYear or Creditors (if its context has the WithinOneYear or CurrentFinancialInstruments member) XBRL fields for the period indicated by period_start and period_end
 
 
 **creditors_due_after_one_year**
@@ -186,7 +186,7 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   The total value (in £) of goods, services or payments received by the company which are not yet paid as at the balance sheet date, and due beyond 1 financial year.
 
-:   Extracted from CreditorsDueAfterOneYear XBRL field for the period indicated by period_start and period_end
+:   Extracted from CreditorsDueAfterOneYear or Creditors (if its context has the AfterOneYear or Non-currentFinancialInstruments member) XBRL fields for the period indicated by period_start and period_end
 
 **net_current_assets_liabilities**
 
@@ -221,7 +221,7 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   The total nominal or face value (in £) of shares that the company has issued to shareholders.
 
-:   Extracted from CalledUpShareCapital XBRL field for the period indicated by period_start and period_end
+:   Extracted from CalledUpShareCapital or Equity (if its context has the ShareCapital or ShareCapitalOrdinaryShares member) XBRL fields for the period indicated by period_start and period_end
 
 
 **profit_loss_account_reserve**
@@ -230,7 +230,7 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   The total value (in £) of any other reserves not included in the profit and loss account.
 
-:   Extracted from ProfitLossAccountReserve XBRL field for the period indicated by period_start and period_end
+:   Extracted from ProfitLossAccountReserve or Equity (if its context has the RetainedEarningsAccumulatedLosses member) XBRL fields for the period indicated by period_start and period_end
 
 
 **shareholder_funds**
@@ -239,7 +239,7 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   The total value (in £) of equity in the company which belongs to the company's stakeholders.
 
-:   Extracted from ShareholderFunds XBRL field for the period indicated by period_start and period_end
+:   Extracted from ShareholderFunds or Equity (if its context does not limit it to a part of equity) XBRL fields for the period indicated by period_start and period_end
 
 
 **turnover_gross_operating_revenue**

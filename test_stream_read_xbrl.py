@@ -31,14 +31,14 @@ expected_data = (
         "administrative_expenses": None,
         "average_number_employees_during_period": Decimal("0.02"),  # Strange, but the source seems to say this
         "balance_sheet_date": date.fromisoformat("2022-12-31"),
-        "called_up_share_capital": None,
+        "called_up_share_capital": Decimal(200),
         "cash_bank_in_hand": Decimal(214222),
         "companies_house_registered_number": "09355500",
         "company_dormant": None,
         "company_id": "09355500",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
-        "creditors_due_within_one_year": None,
+        "creditors_due_within_one_year": Decimal(44598),
         "current_assets": Decimal(259832),
         "date": date.fromisoformat("2022-12-31"),
         "debtors": None,
@@ -53,12 +53,12 @@ expected_data = (
         "other_operating_income": None,
         "period_end": date.fromisoformat("2022-12-31"),
         "period_start": date.fromisoformat("2022-12-31"),
-        "profit_loss_account_reserve": None,
+        "profit_loss_account_reserve": Decimal(374804),
         "profit_loss_for_period": None,
         "profit_loss_on_ordinary_activities_before_tax": None,
         "raw_materials_consumables": None,
         "run_code": "Prod223_3384",
-        "shareholder_funds": Decimal(200),
+        "shareholder_funds": Decimal(375004),
         "staff_costs": None,
         "tangible_fixed_assets": Decimal(159770),
         "tax_on_profit_or_loss_on_ordinary_activities": None,
@@ -72,14 +72,14 @@ expected_data = (
         "administrative_expenses": None,
         "average_number_employees_during_period": Decimal("0.02"),  # Strange, but the source seems to say this
         "balance_sheet_date": date.fromisoformat("2022-12-31"),
-        "called_up_share_capital": None,
+        "called_up_share_capital": Decimal(150),
         "cash_bank_in_hand": Decimal(118470),
         "companies_house_registered_number": "09355500",
         "company_dormant": None,
         "company_id": "09355500",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
-        "creditors_due_within_one_year": None,
+        "creditors_due_within_one_year": Decimal(34955),
         "current_assets": Decimal(160520),
         "date": date.fromisoformat("2022-12-31"),
         "debtors": None,
@@ -94,12 +94,12 @@ expected_data = (
         "other_operating_income": None,
         "period_end": date.fromisoformat("2021-12-31"),
         "period_start": date.fromisoformat("2021-12-31"),
-        "profit_loss_account_reserve": None,
+        "profit_loss_account_reserve": Decimal(285414),
         "profit_loss_for_period": None,
         "profit_loss_on_ordinary_activities_before_tax": None,
         "raw_materials_consumables": None,
         "run_code": "Prod223_3384",
-        "shareholder_funds": Decimal(150),
+        "shareholder_funds": Decimal(285564),
         "staff_costs": None,
         "tangible_fixed_assets": Decimal(159999),
         "tax_on_profit_or_loss_on_ordinary_activities": None,
@@ -120,7 +120,7 @@ expected_data = (
         "company_id": "14033910",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
-        "creditors_due_within_one_year": None,
+        "creditors_due_within_one_year": Decimal(7657),
         "current_assets": Decimal(7558),
         "date": date.fromisoformat("2022-08-31"),
         "debtors": None,
@@ -202,7 +202,7 @@ expected_data = (
         "company_id": "NI681295",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
-        "creditors_due_within_one_year": None,
+        "creditors_due_within_one_year": Decimal(6459),
         "current_assets": Decimal(10346),
         "date": date.fromisoformat("2022-08-31"),
         "debtors": None,
@@ -263,7 +263,7 @@ expected_data = (
         "profit_loss_on_ordinary_activities_before_tax": None,
         "raw_materials_consumables": None,
         "run_code": "Prod223_3384",
-        "shareholder_funds": Decimal(2),
+        "shareholder_funds": None,
         "staff_costs": None,
         "tangible_fixed_assets": Decimal(1400),
         "tax_on_profit_or_loss_on_ordinary_activities": None,
@@ -365,7 +365,7 @@ expected_data = (
         "company_dormant": False,
         "company_id": "OC438238",
         "cost_sales": None,
-        "creditors_due_after_one_year": None,
+        "creditors_due_after_one_year": Decimal(233189),
         "creditors_due_within_one_year": None,
         "current_assets": Decimal(3507),
         "date": date.fromisoformat("2022-07-31"),
@@ -447,7 +447,7 @@ expected_data = (
         "company_dormant": False,
         "company_id": "SC720321",
         "cost_sales": None,
-        "creditors_due_after_one_year": None,
+        "creditors_due_after_one_year": Decimal(23973),
         "creditors_due_within_one_year": None,
         "current_assets": Decimal(19321),
         "date": date.fromisoformat("2023-01-31"),
@@ -468,7 +468,7 @@ expected_data = (
         "profit_loss_on_ordinary_activities_before_tax": None,
         "raw_materials_consumables": None,
         "run_code": "Prod223_3384",
-        "shareholder_funds": Decimal(-22737),
+        "shareholder_funds": None,
         "staff_costs": None,
         "tangible_fixed_assets": Decimal(24016),
         "tax_on_profit_or_loss_on_ordinary_activities": None,
@@ -1324,6 +1324,128 @@ def test_multi_valued_cell() -> None:
         assert dict(zip(columns, row, strict=True))["cash_bank_in_hand"] == correct_cash_bank, dict(
             zip(columns, row, strict=True)
         )["cash_bank_in_hand"]
+
+
+def _html_with_dimensions(*numbers: tuple[str, str, dict[str, str]]) -> bytes:
+    contexts = "".join(
+        f"""
+            <xbrli:context id="c{i}">
+                <xbrli:entity>
+                    <xbrli:identifier scheme="http://www.companieshouse.gov.uk/">00001346</xbrli:identifier>
+                    <xbrli:segment>
+                        {
+            "".join(
+                f'<xbrldi:explicitMember dimension="core:{dimension}">core:{member}</xbrldi:explicitMember>'
+                for dimension, member in members.items()
+            )
+        }
+                    </xbrli:segment>
+                </xbrli:entity>
+                <xbrli:period><xbrli:instant>2022-09-30</xbrli:instant></xbrli:period>
+            </xbrli:context>
+        """
+        for i, (_, _, members) in enumerate(numbers)
+    )
+    facts = "".join(
+        f'<ix:nonFraction name="core:{name}" contextRef="c{i}" format="ixt:numdotdecimal">{number}</ix:nonFraction>'
+        for i, (name, number, _) in enumerate(numbers)
+    )
+    return f"""
+        <html
+            xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"
+            xmlns:xbrli="http://www.xbrl.org/2003/instance"
+            xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+            <ix:resources>{contexts}</ix:resources>
+            {facts}
+        </html>
+    """.encode()
+
+
+@pytest.mark.parametrize(
+    "members_of_total",
+    [
+        {},
+        {"OriginalRevisedDataDimension": "Original"},
+        {"RestatementsFirstTimeAdoptionDimension": "RestatedAmount"},
+        {"GroupCompanyDataDimension": "Consolidated"},
+    ],
+)
+def test_equity_distinguished_by_dimensions(members_of_total: dict[str, str]) -> None:
+    html = _html_with_dimensions(
+        ("Equity", "100", {"EquityClassesDimension": "ShareCapital"} | members_of_total),
+        ("Equity", "20", {"EquityClassesDimension": "RevaluationReserve"} | members_of_total),
+        ("Equity", "3,000", {"EquityClassesDimension": "RetainedEarningsAccumulatedLosses"} | members_of_total),
+        ("Equity", "3,120", members_of_total),
+    )
+
+    member_files = (
+        (
+            "Prod223_3383_00001346_20220930.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = dict(zip(columns, next(iter(rows)), strict=True))
+        assert row["shareholder_funds"] == Decimal(3120)
+        assert row["called_up_share_capital"] == Decimal(100)
+        assert row["profit_loss_account_reserve"] == Decimal(3000)
+
+
+def test_part_of_equity_not_used_as_total() -> None:
+    html = _html_with_dimensions(("Equity", "100", {"EquityClassesDimension": "ShareCapital"}))
+
+    member_files = (
+        (
+            "Prod223_3383_00001346_20220930.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = dict(zip(columns, next(iter(rows)), strict=True))
+        assert row["shareholder_funds"] is None
+
+
+maturity = "MaturitiesOrExpirationPeriodsDimension"
+current = "FinancialInstrumentCurrentNon-currentDimension"
+
+
+@pytest.mark.parametrize(
+    ("within_one_year", "after_one_year"),
+    [
+        ({maturity: "WithinOneYear"}, {maturity: "AfterOneYear"}),
+        ({current: "CurrentFinancialInstruments"}, {current: "Non-currentFinancialInstruments"}),
+        (
+            {maturity: "WithinOneYear", current: "CurrentFinancialInstruments"},
+            {maturity: "AfterOneYear", current: "Non-currentFinancialInstruments"},
+        ),
+    ],
+)
+def test_creditors_distinguished_by_dimensions(within_one_year: dict[str, str], after_one_year: dict[str, str]) -> None:
+    html = _html_with_dimensions(
+        ("Creditors", "7", {}),
+        ("Creditors", "2", after_one_year),
+        ("Creditors", "5", within_one_year),
+    )
+
+    member_files = (
+        (
+            "Prod223_3383_00001346_20220930.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = dict(zip(columns, next(iter(rows)), strict=True))
+        assert row["creditors_due_within_one_year"] == Decimal(5)
+        assert row["creditors_due_after_one_year"] == Decimal(2)
 
 
 dashes = [

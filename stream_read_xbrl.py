@@ -75,6 +75,15 @@ logger = logging.getLogger(__name__)
 XBRLData = str | bool | decimal.Decimal | datetime.date | None
 XBRLRow = tuple[XBRLData, ...]
 
+# The dimension and member of each of these say which version of a number it is, or that it is for the group
+# rather than the company, but not that it is only a part of a larger total
+_MEMBERS_OF_TOTALS = frozenset({
+    ("OriginalRevisedDataDimension", "Original"),
+    ("OriginalRevisedDataDimension", "Revised"),
+    ("RestatementsFirstTimeAdoptionDimension", "RestatedAmount"),
+    ("GroupCompanyDataDimension", "Consolidated"),
+})
+
 
 def _xbrl_to_rows(
     name_xbrl_xml_str_orig: tuple[str, bytes],
@@ -156,6 +165,17 @@ def _xbrl_to_rows(
 
     def _parse_reversed_bool(_element: Element, text: str) -> bool | None:
         return False if text == "true" else True if text == "false" else None
+
+    # Each number refers to a context, which has the dates of the number, and maybe members of dimensions that limit
+    # what it measures. For example "Equity" in a context without members is the total equity, but in a context with
+    # the "ShareCapital" member it's only the share capital. The ID of the context is arbitrary, so it can't be used
+    # to find this out
+
+    def _is_total(context_ref: str) -> bool:
+        return not context_members.get(context_ref)
+
+    def _is_part(context_ref: str, *members: tuple[str, str]) -> bool:
+        return not _is_total(context_ref) and context_members[context_ref] <= frozenset(members)
 
     # Parsing strategy
     #
@@ -274,8 +294,15 @@ def _xbrl_to_rows(
             (
                 _AV(
                     "Creditors",
-                    lambda element, _local_name, _attribute_name, _context_ref: (
-                        (element,) if "WithinOneYear" in element.get("contextRef", "") else ()
+                    # Those that file use either one of these dimensions, or both
+                    lambda element, _local_name, _attribute_name, context_ref: (
+                        (element,)
+                        if _is_part(
+                            context_ref,
+                            ("MaturitiesOrExpirationPeriodsDimension", "WithinOneYear"),
+                            ("FinancialInstrumentCurrentNon-currentDimension", "CurrentFinancialInstruments"),
+                        )
+                        else ()
                     ),
                 ),
                 _parse_decimal,
@@ -286,8 +313,15 @@ def _xbrl_to_rows(
             (
                 _CUSTOM(
                     None,
-                    lambda element, local_name, _attribute_name, context_ref: (
-                        (element,) if local_name == "Creditors" and "AfterOneYear" in context_ref else ()
+                    lambda element, _local_name, attribute_name, context_ref: (
+                        (element,)
+                        if attribute_name == "Creditors"
+                        and _is_part(
+                            context_ref,
+                            ("MaturitiesOrExpirationPeriodsDimension", "AfterOneYear"),
+                            ("FinancialInstrumentCurrentNon-currentDimension", "Non-currentFinancialInstruments"),
+                        )
+                        else ()
                     ),
                 ),
                 _parse_decimal,
@@ -313,9 +347,14 @@ def _xbrl_to_rows(
             (
                 _CUSTOM(
                     None,
-                    lambda element, _local_name, attribute_name, _context_ref: (
+                    lambda element, _local_name, attribute_name, context_ref: (
                         (element,)
-                        if attribute_name == "Equity" and "ShareCapital" in element.get("contextRef", "")
+                        if attribute_name == "Equity"
+                        and _is_part(
+                            context_ref,
+                            ("EquityClassesDimension", "ShareCapital"),
+                            ("EquityClassesDimension", "ShareCapitalOrdinaryShares"),
+                        )
                         else ()
                     ),
                 ),
@@ -328,10 +367,10 @@ def _xbrl_to_rows(
             (
                 _CUSTOM(
                     None,
-                    lambda element, _local_name, attribute_name, _context_ref: (
+                    lambda element, _local_name, attribute_name, context_ref: (
                         (element,)
                         if attribute_name == "Equity"
-                        and "RetainedEarningsAccumulatedLosses" in element.get("contextRef", "")
+                        and _is_part(context_ref, ("EquityClassesDimension", "RetainedEarningsAccumulatedLosses"))
                         else ()
                     ),
                 ),
@@ -345,7 +384,7 @@ def _xbrl_to_rows(
                 _CUSTOM(
                     None,
                     lambda element, _local_name, attribute_name, context_ref: (
-                        (element,) if attribute_name == "Equity" and "segment" not in context_ref else ()
+                        (element,) if attribute_name == "Equity" and _is_total(context_ref) else ()
                     ),
                 ),
                 _parse_decimal,
@@ -474,10 +513,22 @@ def _xbrl_to_rows(
         )
         root = document.getroot()
 
+    contexts = typing.cast("list[Element]", document.xpath("//*[local-name()='context']"))
     context_dates = {
         e.get("id"): _get_dates(period)
-        for e in typing.cast("list[Element]", document.xpath("//*[local-name()='context']"))
+        for e in contexts
         for period in typing.cast("list[Element]", e.xpath("./*[local-name()='period']"))[:1]
+    }
+
+    context_members = {
+        e.get("id"): frozenset(
+            (member.get("dimension", "").rpartition(":")[2], (member.text or "").strip().rpartition(":")[2])
+            for member in typing.cast(
+                "list[Element]", e.xpath(".//*[local-name()='explicitMember' or local-name()='typedMember']")
+            )
+        )
+        - _MEMBERS_OF_TOTALS
+        for e in contexts
     }
 
     fn = pathlib.Path(name).name
