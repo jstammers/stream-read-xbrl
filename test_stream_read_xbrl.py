@@ -1284,6 +1284,37 @@ def test_parsing_error_captured_in_error_column() -> None:
         assert dict(zip(columns, row, strict=True))["error"] == "Unknown string format: 31ABC2018"
 
 
+def test_creditors_in_xml() -> None:
+    xml = b"""
+        <xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:pt="http://www.xbrl.org/uk/fr/gaap/pt/2004-12-01">
+            <context id="current">
+                <entity><identifier scheme="http://www.companieshouse.gov.uk/">00001346</identifier></entity>
+                <period><instant>2010-03-31</instant></period>
+            </context>
+            <pt:CreditorsDueWithinOneYearTotalCurrentLiabilities contextRef="current">
+                40
+            </pt:CreditorsDueWithinOneYearTotalCurrentLiabilities>
+            <pt:CreditorsDueAfterOneYearTotalNoncurrentLiabilities contextRef="current">
+                50
+            </pt:CreditorsDueAfterOneYearTotalNoncurrentLiabilities>
+        </xbrl>
+    """
+
+    member_files = (
+        (
+            "Prod224_9953_00001346_20100331.xml",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (xml,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = dict(zip(columns, next(iter(rows)), strict=True))
+        assert row["creditors_due_within_one_year"] == Decimal(40)
+        assert row["creditors_due_after_one_year"] == Decimal(50)
+
+
 def test_multi_valued_cell() -> None:
     html = b"""
         <html>

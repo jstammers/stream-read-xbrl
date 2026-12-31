@@ -270,6 +270,7 @@ def _xbrl_to_rows(
             (_AV("CurrentAssets"), _parse_decimal),
         ]),
         "creditors_due_within_one_year": ([
+            (_TN("CreditorsDueWithinOneYearTotalCurrentLiabilities"), _parse_decimal),
             (_AV("CreditorsDueWithinOneYear"), _parse_decimal),
             (
                 _AV(
@@ -282,6 +283,7 @@ def _xbrl_to_rows(
             ),
         ]),
         "creditors_due_after_one_year": ([
+            (_TN("CreditorsDueAfterOneYearTotalNoncurrentLiabilities"), _parse_decimal),
             (_AV("CreditorsDueAfterOneYear"), _parse_decimal),
             (
                 _CUSTOM(

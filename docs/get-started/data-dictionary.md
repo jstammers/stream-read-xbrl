@@ -179,6 +179,8 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 
 :   Extracted from CreditorsDueWithinOneYear or Creditors (if withinOneYear in contextRef) XBRL fields for the period indicated by period_start and period_end
 
+:   In XML files, extracted from CreditorsDueWithinOneYearTotalCurrentLiabilities
+
 
 **creditors_due_after_one_year**
 
@@ -187,6 +189,8 @@ A period for a company, defined by `company_id`, `period_start` and `period_end`
 :   The total value (in £) of goods, services or payments received by the company which are not yet paid as at the balance sheet date, and due beyond 1 financial year.
 
 :   Extracted from CreditorsDueAfterOneYear XBRL field for the period indicated by period_start and period_end
+
+:   In XML files, extracted from CreditorsDueAfterOneYearTotalNoncurrentLiabilities
 
 **net_current_assets_liabilities**
 
