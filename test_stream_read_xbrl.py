@@ -29,7 +29,7 @@ if typing.TYPE_CHECKING:
 expected_data = (
     {
         "administrative_expenses": None,
-        "average_number_employees_during_period": Decimal("0.02"),  # Strange, but the source seems to say this
+        "average_number_employees_during_period": Decimal("0.03"),  # Strange, but the source seems to say this
         "balance_sheet_date": date.fromisoformat("2022-12-31"),
         "called_up_share_capital": None,
         "cash_bank_in_hand": Decimal(214222),
@@ -70,7 +70,7 @@ expected_data = (
     },
     {
         "administrative_expenses": None,
-        "average_number_employees_during_period": Decimal("0.02"),  # Strange, but the source seems to say this
+        "average_number_employees_during_period": Decimal("0.03"),  # Strange, but the source seems to say this
         "balance_sheet_date": date.fromisoformat("2022-12-31"),
         "called_up_share_capital": None,
         "cash_bank_in_hand": Decimal(118470),
@@ -1046,6 +1046,52 @@ def test_employee_numbers_numdotcomma() -> None:
         assert (
             dict(zip(columns, row, strict=True))["average_number_employees_during_period"] == correct_avg_num_employees
         )
+
+
+@pytest.mark.parametrize("years", [("2022", "2021"), ("2021", "2022")])
+def test_employee_numbers_from_latest_period(years: tuple[str, str]) -> None:
+    employees = {"2021": 4, "2022": 8}
+    contexts = "".join(
+        f"""
+            <xbrli:context id="c{i}">
+                <xbrli:entity>
+                    <xbrli:identifier scheme="http://www.companieshouse.gov.uk/">00001346</xbrli:identifier>
+                </xbrli:entity>
+                <xbrli:period>
+                    <xbrli:startDate>{year}-01-01</xbrli:startDate>
+                    <xbrli:endDate>{year}-12-31</xbrli:endDate>
+                </xbrli:period>
+            </xbrli:context>
+        """
+        for i, year in enumerate(years)
+    )
+    numbers = "".join(
+        f"""
+            <ix:nonFraction name="core:AverageNumberEmployeesDuringPeriod" contextRef="c{i}">
+                {employees[year]}
+            </ix:nonFraction>
+        """
+        for i, year in enumerate(years)
+    )
+    html = f"""
+        <html xmlns:ix="http://www.xbrl.org/2013/inlineXBRL" xmlns:xbrli="http://www.xbrl.org/2003/instance">
+            <ix:resources>{contexts}</ix:resources>
+            {numbers}
+        </html>
+    """.encode()
+
+    member_files = (
+        (
+            "Prod223_3383_00001346_20221231.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = next(iter(rows))
+        assert dict(zip(columns, row, strict=True))["average_number_employees_during_period"] == employees["2022"]
 
 
 def test_date_in_format() -> None:

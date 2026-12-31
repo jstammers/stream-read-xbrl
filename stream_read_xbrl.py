@@ -501,9 +501,10 @@ def _xbrl_to_rows(
         ";".join(set(allowed_taxonomies) & set(root.nsmap.values())),
     )
 
-    # Mutable dictionaries to store the "priority" (lower is better) of a found value
-    general_attributes_with_priorities: dict[str, tuple[int, decimal.Decimal | None]] = dict.fromkeys(
-        GENERAL_XPATH_MAPPINGS.keys(), (10, None)
+    # Mutable dictionaries to store the "priority" (lower is better) of a found value. For general attributes the end
+    # of its period is also stored, since a filing usually has the number of employees in the previous year as well
+    general_attributes_with_priorities: dict[str, tuple[int, str, decimal.Decimal | None]] = dict.fromkeys(
+        GENERAL_XPATH_MAPPINGS.keys(), (10, "", None)
     )
     periodic_attributes_with_priorities: collections.defaultdict[
         typing.Any, dict[str, tuple[int, decimal.Decimal | None]]
@@ -533,16 +534,19 @@ def _xbrl_to_rows(
         test: _TEST,
         parse: collections.abc.Callable[[Element, str], typing.Any],
     ) -> None:
-        best_priority, _best_value = general_attributes_with_priorities[name]
+        best_priority, best_period_end, _best_value = general_attributes_with_priorities[name]
+        _, period_end = context_dates.get(context_ref) or (None, None)
+        # In ISO 8601 format, so alphabetical order is date order
+        period_end = str(period_end or "")
 
-        if priority > best_priority:
+        if priority > best_priority or (priority == best_priority and period_end < best_period_end):
             return
 
         for found_element in test.search(element, local_name, attribute_value, context_ref):
             filtered = ((e.text or "") for e in found_element.iter() if e.tag.rpartition("}")[2] != "exclude")
             value = _parse(found_element, "".join(filtered), parse)
             if value is not None:
-                general_attributes_with_priorities[name] = (priority, value)
+                general_attributes_with_priorities[name] = (priority, period_end, value)
                 break
 
     def handle_periodic(
@@ -587,7 +591,7 @@ def _xbrl_to_rows(
 
                 handler(element, local_name, attribute_value, context_ref, name, priority, test, parse)
 
-        general_attributes = tuple(general_attributes_with_priorities[name][1] for name in GENERAL_XPATH_MAPPINGS)
+        general_attributes = tuple(general_attributes_with_priorities[name][2] for name in GENERAL_XPATH_MAPPINGS)
 
         periods = tuple(
             (

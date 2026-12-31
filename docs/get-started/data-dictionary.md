@@ -108,7 +108,7 @@ For each Run, there would be one or more "Companies at date in a run".
 
 :	The average number of employees employed under a contract of service by the company that filed the account for the financial year.
 
-:   Extracted from AverageNumberEmployeesDuringPeriod or EmployeesTotal or AverageNumberEmployeesDuringPeriod or EmployeesTotal XBRL fields
+:   Extracted from AverageNumberEmployeesDuringPeriod or EmployeesTotal XBRL fields. If there are numbers for several periods, the one for the latest period is used
 
 
 ## Periods for company in run
