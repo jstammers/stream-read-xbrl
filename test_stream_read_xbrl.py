@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import subprocess
+import sys
 import tempfile
 import typing
 from datetime import MINYEAR, date, datetime
@@ -963,6 +965,12 @@ class TestDebug:
                 date.fromisoformat("2022-12-31"),
                 debug_cache_folder=directory,
             )
+
+
+def test_import_without_development_dependencies() -> None:
+    # Setting a module to None in sys.modules makes importing it raise a ModuleNotFoundError
+    code = "import sys; sys.modules.update(boto3=None, mypy_boto3_s3=None); import stream_read_xbrl"
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 def test_entity_current_legal_name_in_span() -> None:

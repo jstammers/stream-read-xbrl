@@ -23,10 +23,12 @@ from itertools import chain
 import dateutil.parser
 import httpx
 import lxml.etree
-import mypy_boto3_s3
 from bs4 import BeautifulSoup
 from lxml.etree import _Element as Element
 from stream_unzip import stream_unzip
+
+if typing.TYPE_CHECKING:
+    import mypy_boto3_s3
 
 _COLUMNS = (
     "run_code",
@@ -796,7 +798,7 @@ def stream_read_xbrl_sync(
         yield (_COLUMNS, _final_date_and_rows())
 
 
-def stream_read_xbrl_sync_s3_csv(s3_client: mypy_boto3_s3.S3Client, bucket_name: str, key_prefix: str) -> None:
+def stream_read_xbrl_sync_s3_csv(s3_client: "mypy_boto3_s3.S3Client", bucket_name: str, key_prefix: str) -> None:
     """Synchronizes XBRL data to an S3 bucket as CSV files."""
 
     def _to_file_like_obj(iterable: typing.Generator[bytes, None, None]) -> typing.BinaryIO:
