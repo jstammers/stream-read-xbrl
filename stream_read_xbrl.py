@@ -100,6 +100,9 @@ def _xbrl_to_rows(
             "\u2013",  # En dash
             "\u2014",  # Em dash
         }
+        # These formats fix the value whatever the text, which is often empty
+        fixed_values = {"booleantrue": "true", "booleanfalse": "false", "fixed-true": "true", "fixed-false": "false"}
+        text = fixed_values.get(element.get("format", "").rpartition(":")[2], text)
         return parser(element, text.strip()) if text and text.strip() not in null_value_markers else None
 
     def _parse_str(_element: Element, text: str) -> str:

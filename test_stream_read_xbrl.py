@@ -34,7 +34,7 @@ expected_data = (
         "called_up_share_capital": None,
         "cash_bank_in_hand": Decimal(214222),
         "companies_house_registered_number": "09355500",
-        "company_dormant": None,
+        "company_dormant": False,
         "company_id": "09355500",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
@@ -75,7 +75,7 @@ expected_data = (
         "called_up_share_capital": None,
         "cash_bank_in_hand": Decimal(118470),
         "companies_house_registered_number": "09355500",
-        "company_dormant": None,
+        "company_dormant": False,
         "company_id": "09355500",
         "cost_sales": None,
         "creditors_due_after_one_year": None,
@@ -986,6 +986,40 @@ def test_entity_current_legal_name_in_span() -> None:
     with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
         row = next(iter(rows))
         assert dict(zip(columns, row, strict=True))["entity_current_legal_name"] == "The name"
+
+
+@pytest.mark.parametrize(
+    ("value_format", "text", "dormant"),
+    [
+        ("ixt2:booleanfalse", "", False),
+        ("ixt2:booleantrue", "", True),
+        ("ixt2:booleanfalse", "The company was not dormant during the period", False),
+        ("ixt4:fixed-false", "", False),
+        ("ixt4:fixed-true", "", True),
+    ],
+)
+def test_dormant_from_format(value_format: str, text: str, dormant: bool) -> None:  # noqa: FBT001
+    html = f"""
+        <html>
+            <ix:nonNumeric
+                xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"
+                name="bus:EntityDormantTruefalse"
+                format="{value_format}">{text}</ix:nonNumeric>
+        </html>
+    """.encode()
+
+    member_files = (
+        (
+            "Prod223_3383_00001346_20220930.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = next(iter(rows))
+        assert dict(zip(columns, row, strict=True))["company_dormant"] is dormant
 
 
 def test_employee_numbers_not_negative() -> None:
