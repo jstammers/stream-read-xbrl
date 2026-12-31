@@ -482,7 +482,8 @@ def _xbrl_to_rows(
 
     fn = pathlib.Path(name).name
     # Some April 2021 data files end in .zip, but seem to really be html
-    mo = re.match(r"^(Prod\d+_\d+)_([^_]+)_(\d\d\d\d\d\d\d\d)\.(html|xml|zip)", fn)
+    # From November 2026 names of revised accounts have a suffix, for example _revised_20261225025819
+    mo = re.match(r"^(Prod\d+_\d+)_([^_]+)_(\d\d\d\d\d\d\d\d)(?:_revised_\d+)?\.(html|xml|zip)", fn)
     if not mo:
         logger.warning("Invalid file. Skipping: %s", fn)
         return ()

@@ -1128,6 +1128,31 @@ def test_split_date() -> None:
         assert dict(zip(columns, row, strict=True))["balance_sheet_date"] == date.fromisoformat("2020-02-10")
 
 
+def test_revised_accounts_not_skipped() -> None:
+    html = b"""
+        <html>
+            <ix:nonNumeric name="c:EntityDormantTruefalse" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL">true</ix:nonNumeric>
+        </html>
+    """
+
+    member_files = (
+        (
+            "Prod223_4381_00001346_20250331_revised_20261225025819.html",
+            datetime.now().astimezone(),
+            0o600,
+            ZIP_32,
+            (html,),
+        ),
+    )
+    with stream_read_xbrl_zip(stream_zip(member_files)) as (columns, rows):
+        row = dict(zip(columns, next(iter(rows)), strict=True))
+        assert row["run_code"] == "Prod223_4381"
+        assert row["company_id"] == "00001346"
+        assert row["date"] == date(2025, 3, 31)
+        assert row["file_type"] == "html"
+        assert row["company_dormant"] is True
+
+
 def test_date_with_whitespace() -> None:
     html = b"""
         <html>
